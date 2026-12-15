@@ -1,5 +1,7 @@
 # Hadeed Nisar | AI Automation Engineer Portfolio
 
+**Live Demo:** [https://hadeed-nisar.vercel.app](https://hadeed-nisar.vercel.app)
+
 A modern, responsive, and highly animated personal portfolio website built to showcase my expertise in AI Automation (n8n), Full-Stack Development (MERN), and Machine Learning.
 
 ## Tech Stack
