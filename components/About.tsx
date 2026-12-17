@@ -38,7 +38,7 @@ export function About() {
           </p>
 
           <p className="max-w-prose text-base sm:text-lg leading-relaxed text-body">
-            {"I'm a Software Engineer from Azad Kashmir, Pakistan, currently completing my BS in Software Engineering at UAJK. I don't just connect nodes in n8n. I write custom code, engineer robust APIs, and build the front-end dashboards that make automation visible."}
+            {"I'm a Software Engineer specializing in AI Automation and Full-Stack Development. I don't just connect nodes in n8n. I write custom code, engineer robust APIs, and build the front-end dashboards that make automation visible."}
           </p>
 
           <p className="max-w-prose text-base sm:text-lg leading-relaxed text-body">
