@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { observe } from "react-intersection-observer";
 import Image from "next/image";
@@ -13,6 +13,8 @@ export const NAV_ITEMS = [
 export function Navbar() {
   const [active, setActive] = useState<string>("home");
   const [isOpen, setIsOpen] = useState(false);
+  const isClickScrolling = useRef(false);
+  const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const stops = NAV_ITEMS.flatMap((id) => {
@@ -21,7 +23,11 @@ export function Navbar() {
       return [
         observe(
           el,
-          (inView) => { if (inView) setActive(id); },
+          (inView) => {
+            if (inView && !isClickScrolling.current) {
+              setActive(id);
+            }
+          },
           { rootMargin: "-35% 0px -50% 0px", threshold: 0 }
         ),
       ];
@@ -29,7 +35,7 @@ export function Navbar() {
 
     const onScroll = () => {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        setActive("contact");
+        if (!isClickScrolling.current) setActive("contact");
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -40,9 +46,26 @@ export function Navbar() {
     };
   }, []);
 
-  const handleNavClick = (id: string) => {
+  const scrollToSection = (id: string) => {
     setActive(id);
     setIsOpen(false);
+    isClickScrolling.current = true;
+
+    // Update URL hash without causing a native browser jump
+    window.history.replaceState(null, "", `#${id}`);
+
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    }, 150);
+
+    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+    scrollTimeout.current = setTimeout(() => {
+      isClickScrolling.current = false;
+    }, 1000);
   };
 
   return (
@@ -51,11 +74,12 @@ export function Navbar() {
         aria-label="Primary"
         className="mx-auto flex h-16 w-full max-w-page items-center justify-between px-4 md:px-6"
       >
-        {/* Logo - always visible */}
-        <a
-          href="#home"
-          onClick={() => handleNavClick("home")}
+        {/* Logo */}
+        <button
+          type="button"
+          onClick={() => scrollToSection("home")}
           className="flex shrink-0 items-center cursor-pointer"
+          aria-label="Go to home"
         >
           <Image
             src="/logo.png"
@@ -65,17 +89,17 @@ export function Navbar() {
             className="object-contain w-14 sm:w-16 lg:w-24"
             priority
           />
-        </a>
+        </button>
 
-        {/* Desktop Nav Links (1024px and up) */}
+        {/* Desktop Nav Links */}
         <ul className="hidden lg:flex h-16 items-center gap-2">
           {NAV_ITEMS.map((id) => {
             const isActive = active === id;
             return (
               <li key={id} className="flex">
-                <a
-                  href={`#${id}`}
-                  onClick={() => handleNavClick(id)}
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(id)}
                   aria-current={isActive ? "true" : undefined}
                   className={`relative flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-colors rounded-full cursor-pointer ${
                     isActive ? "text-white" : "text-body hover:text-navy"
@@ -89,13 +113,13 @@ export function Navbar() {
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
-                </a>
+                </button>
               </li>
             );
           })}
         </ul>
 
-        {/* Mobile / Tablet Menu Button (below 1024px) */}
+        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() => setIsOpen((v) => !v)}
@@ -107,7 +131,7 @@ export function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile / Tablet Dropdown Menu */}
+      {/* Mobile Dropdown Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -122,15 +146,15 @@ export function Navbar() {
                 const isActive = active === id;
                 return (
                   <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      onClick={() => handleNavClick(id)}
-                      className={`block rounded-full px-4 py-2.5 text-sm font-semibold uppercase tracking-wider transition-colors ${
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(id)}
+                      className={`w-full text-left rounded-full px-4 py-2.5 text-sm font-semibold uppercase tracking-wider transition-colors ${
                         isActive ? "bg-accent text-white" : "text-navy hover:bg-navy/5"
                       }`}
                     >
                       {id}
-                    </a>
+                    </button>
                   </li>
                 );
               })}
